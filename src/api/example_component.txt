@@ -1,0 +1,58 @@
+﻿// ПРИМЕР: как использовать API в вашем компоненте React
+
+import React, { useState, useEffect } from 'react';
+import { apiClient, Device } from '../api/client';
+
+export const DeviceList: React.FC = () => {
+  const [devices, setDevices] = useState<Device[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    loadDevices();
+  }, []);
+
+  const loadDevices = async () => {
+    try {
+      setLoading(true);
+      const data = await apiClient.getDevices();
+      setDevices(data);
+      setError(null);
+    } catch (err) {
+      setError('Failed to load devices');
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleReboot = async (deviceId: string) => {
+    const success = await apiClient.rebootDevice(deviceId);
+    if (success) {
+      // Обновляем список после перезагрузки
+      loadDevices();
+    }
+  };
+
+  if (loading) return <div>Loading devices...</div>;
+  if (error) return <div>Error: {error}</div>;
+
+  return (
+    <div>
+      <h2>Devices ({devices.length})</h2>
+      <button onClick={() => apiClient.syncDevices()}>Sync Devices</button>
+      <div className="device-grid">
+        {devices.map(device => (
+          <div key={device.id} className="device-card">
+            <h3>{device.name}</h3>
+            <p>Status: {device.status}</p>
+            <p>FPS: {device.fps}</p>
+            <button onClick={() => handleReboot(device.id)}>
+              Reboot
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};

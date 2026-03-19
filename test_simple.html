@@ -1,0 +1,58 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Тест бэкенда</title>
+    <meta charset="UTF-8">
+</head>
+<body style="font-family: Arial; padding: 20px;">
+    <h1>🔧 Простой тест связи с бэкендом</h1>
+    
+    <div style="margin: 20px 0;">
+        <a href="http://localhost:8000/health" target="_blank">
+            <button style="padding: 10px; margin: 5px;">1. Проверить health (откроется в новой вкладке)</button>
+        </a>
+        <br>
+        <a href="http://localhost:8000/api/devices/adb" target="_blank">
+            <button style="padding: 10px; margin: 5px;">2. Посмотреть ADB устройства</button>
+        </a>
+        <br>
+        <a href="http://localhost:8000/api/devices/" target="_blank">
+            <button style="padding: 10px; margin: 5px;">3. Посмотреть устройства в БД</button>
+        </a>
+        <br>
+        <a href="http://localhost:8000/docs" target="_blank">
+            <button style="padding: 10px; margin: 5px;">4. Открыть документацию API</button>
+        </a>
+    </div>
+
+    <hr>
+
+    <div style="background: #f0f0f0; padding: 15px; border-radius: 5px;">
+        <h3>📋 Инструкция:</h3>
+        <ol>
+            <li><strong>Шаг 1:</strong> Нажмите "Проверить health" - должно открыться слово "healthy"</li>
+            <li><strong>Шаг 2:</strong> Нажмите "Посмотреть ADB устройства" - должен открыться JSON с вашим телефоном</li>
+            <li><strong>Шаг 3:</strong> Если телефон показывается, бэкенд работает правильно!</li>
+            <li><strong>Шаг 4:</strong> Теперь нужно заставить фронтенд использовать эти данные</li>
+        </ol>
+    </div>
+
+    <hr>
+
+    <div style="margin-top: 20px;">
+        <h3>📱 Ваш телефон в ADB (проверка):</h3>
+        <div style="background: #000; color: #0f0; padding: 10px; font-family: monospace;">
+            <p>Выполните в PowerShell:</p>
+            <code style="background: #333; padding: 5px; display: block; margin: 10px 0;">
+                adb devices
+            </code>
+            <p>Должны увидеть ваш device_id</p>
+        </div>
+    </div>
+
+    <script>
+        // Минимальный скрипт для открытия ссылок
+        console.log('Страница загружена');
+    </script>
+</body>
+</html>

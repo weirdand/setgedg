@@ -1,0 +1,43 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Stream</title>
+    <style>
+        body { margin: 0; background: black; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        video { max-width: 100%; max-height: 100%; border: 2px solid #333; border-radius: 10px; }
+    </style>
+</head>
+<body>
+    <video id="video" autoplay playsinline></video>
+    <script>
+        const video = document.getElementById('video');
+        const deviceId = 'b1013bb9'; // ID вашего устройства
+        const ws = new WebSocket(ws://localhost:8000/api/devices/ws/stream/?fps=30&bitrate=4);
+        
+        ws.binaryType = 'blob';
+        
+        ws.onopen = () => {
+            console.log('WebSocket connected');
+            document.title = 'Stream - Connected';
+        };
+        
+        ws.onmessage = (event) => {
+            if (event.data instanceof Blob) {
+                const url = URL.createObjectURL(event.data);
+                video.src = url;
+                video.play();
+            }
+        };
+        
+        ws.onerror = (error) => {
+            console.error('WebSocket error:', error);
+            document.title = 'Stream - Error';
+        };
+        
+        ws.onclose = () => {
+            console.log('WebSocket closed');
+            document.title = 'Stream - Disconnected';
+        };
+    </script>
+</body>
+</html>

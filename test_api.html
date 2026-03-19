@@ -1,0 +1,141 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Тест связи с бэкендом</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #1a1a1a; color: #fff; }
+        .device { background: #2d2d2d; padding: 10px; margin: 5px; border-radius: 5px; }
+        .online { color: #4caf50; }
+        .offline { color: #f44336; }
+        button { padding: 10px; margin: 5px; cursor: pointer; background: #4a4a4a; color: white; border: none; border-radius: 3px; }
+        button:hover { background: #5a5a5a; }
+        #status { margin: 20px 0; padding: 10px; background: #333; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>📱 Тест подключения к бэкенду Android Farm</h1>
+    <div>
+        <button onclick="testConnection()">🔄 Проверить связь с бэкендом</button>
+        <button onclick="getDevices()">📋 Получить устройства из БД</button>
+        <button onclick="checkAdb()">🔌 Проверить ADB устройства</button>
+        <button onclick="syncDevices()">🔄 Синхронизировать с ADB</button>
+    </div>
+    <div id="status">⏳ Нажмите кнопку для проверки...</div>
+    <div id="devices"></div>
+
+    <script>
+        const API_URL = 'http://localhost:8000';
+        
+        async function testConnection() {
+            const status = document.getElementById('status');
+            status.innerHTML = '⏳ Проверка...';
+            
+            try {
+                const response = await fetch(${API_URL}/health);
+                const data = await response.json();
+                status.innerHTML = ✅ Бэкенд доступен:  + JSON.stringify(data);
+                status.style.background = '#1e3a1e';
+            } catch (error) {
+                status.innerHTML = ❌ Ошибка подключения:  + error;
+                status.style.background = '#3a1e1e';
+            }
+        }
+        
+        async function getDevices() {
+            const devicesDiv = document.getElementById('devices');
+            devicesDiv.innerHTML = '⏳ Загрузка...';
+            
+            try {
+                const response = await fetch(${API_URL}/api/devices/);
+                const devices = await response.json();
+                
+                if (!devices || devices.length === 0) {
+                    devicesDiv.innerHTML = '📭 Нет устройств в базе данных';
+                } else {
+                    let html = '<h3>Устройства из БД:</h3>';
+                    devices.forEach(device => {
+                        const statusClass = device.status === 'ONLINE' ? 'online' : 'offline';
+                        html += 
+                            <div class="device">
+                                <strong></strong> - 
+                                <span class=""></span>
+                                <br>FPS: 
+                                
+                                
+                            </div>
+                        ;
+                    });
+                    devicesDiv.innerHTML = html;
+                }
+            } catch (error) {
+                devicesDiv.innerHTML = ❌ Ошибка:  + error;
+            }
+        }
+        
+        async function checkAdb() {
+            const devicesDiv = document.getElementById('devices');
+            devicesDiv.innerHTML = '⏳ Проверка ADB...';
+            
+            try {
+                const response = await fetch(${API_URL}/api/devices/adb);
+                const devices = await response.json();
+                
+                if (!devices || devices.length === 0) {
+                    devicesDiv.innerHTML = '📭 Нет устройств в ADB. Подключите телефон!\n\n' +
+                        'Проверьте:\n' +
+                        '1. Телефон подключен по USB\n' +
+                        '2. Включена отладка по USB\n' +
+                        '3. Доверие компьютеру подтверждено\n' +
+                        '4. ADB сервер запущен (adb start-server)';
+                } else {
+                    let html = '<h3>ADB устройства:</h3>';
+                    devices.forEach(device => {
+                        html += 
+                            <div class="device">
+                                <strong>ID: </strong> - 
+                                <span class="online"></span>
+                                <br>Модель: 
+                                <br>Android: 
+                                
+                            </div>
+                        ;
+                    });
+                    devicesDiv.innerHTML = html;
+                }
+            } catch (error) {
+                devicesDiv.innerHTML = ❌ Ошибка ADB:  + error + '\n\nУбедитесь, что бэкенд запущен!';
+            }
+        }
+        
+        async function syncDevices() {
+            const devicesDiv = document.getElementById('devices');
+            devicesDiv.innerHTML = '⏳ Синхронизация...';
+            
+            try {
+                const response = await fetch(${API_URL}/api/devices/sync, {
+                    method: 'POST'
+                });
+                const result = await response.json();
+                
+                let html = '<h3>Результат синхронизации:</h3>';
+                html += '<div class="device">';
+                html += '<strong>Добавлено:</strong> ' + (result.added ? result.added.length : 0) + '<br>';
+                html += '<strong>Обновлено:</strong> ' + (result.updated ? result.updated.length : 0) + '<br>';
+                html += '</div>';
+                
+                devicesDiv.innerHTML = html;
+                
+                // Показываем устройства после синхронизации
+                setTimeout(getDevices, 1000);
+            } catch (error) {
+                devicesDiv.innerHTML = ❌ Ошибка синхронизации:  + error;
+            }
+        }
+        
+        // Проверяем при загрузке
+        window.onload = function() {
+            testConnection();
+        };
+    </script>
+</body>
+</html>

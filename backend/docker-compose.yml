@@ -1,0 +1,18 @@
+﻿version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: android_farm_db
+    environment:
+      POSTGRES_USER: android_user
+      POSTGRES_PASSWORD: android_pass123
+      POSTGRES_DB: android_farm
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
